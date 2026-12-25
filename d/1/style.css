@@ -1,0 +1,187 @@
+/* The page is a film. One full screen shot at a time, hard cuts, black bars, and an edit timeline at the bottom that you can scrub.
+   Four font sizes: --xl --l --m --s. */
+:root{--xl:50px;--l:27px;--m:18px;--s:15px;--bg:#000;--ink:#ece6da;--paper:#d6cdba;--mute:#b9b5ac;--line:#3a3936;--focus:#4f90b0;
+--head:mongoose,'Arial Narrow',Impact,sans-serif;--body:acumin-pro-condensed,'Arial Narrow',system-ui,sans-serif;
+--T:88px;--B:calc(62px + env(safe-area-inset-bottom,0px));--pad:20px;color-scheme:dark}
+@media(min-width:861px){:root{--xl:clamp(64px,6.4vw,104px);--l:clamp(30px,2.6vw,40px);--m:21px;--s:16px;--T:100px;--B:88px;--pad:48px}}
+@media(max-width:860px) and (max-height:740px){:root{--xl:40px;--l:23px;--m:16px;--s:14px}}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--m)/1.36 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,dt,.amt strong{font:500 var(--xl)/.94 var(--head);text-transform:uppercase;text-wrap:balance}
+h3,.l{font:500 var(--l)/1.06 var(--head);text-wrap:balance;letter-spacing:.01em}
+p,li,blockquote{text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+img,video{display:block}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border:2px solid var(--paper);font-weight:500;text-decoration:none;white-space:nowrap}
+.btn.solid{background:var(--paper);color:#000}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:#000}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.go{display:inline-block;padding:8px 0;font-weight:500}
+
+/* header */
+.head{position:fixed;inset:0 0 auto;z-index:30;background:linear-gradient(#000 26%,rgba(0,0,0,.72) 62%,transparent)}
+.strip{height:28px;font-size:var(--s);line-height:28px;text-align:center;background:var(--paper);color:#000}
+nav{display:flex;align-items:center;gap:10px;height:calc(var(--T) - 28px);padding:0 var(--pad)}
+.logo{margin-right:auto}.logo img{height:36px;width:auto}
+.links{display:flex;gap:28px;margin-right:18px}
+.links a{text-decoration:none;padding:12px 0}.links a:hover{text-decoration:underline}
+nav .btn{min-height:44px;padding:0 16px}
+.mtog{display:none}
+@media(max-width:860px){
+.mtog{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:inherit}
+.mtog span,.mtog span:before,.mtog span:after{content:"";display:block;width:24px;height:2px;background:var(--ink)}
+.mtog span{position:relative}.mtog span:before,.mtog span:after{position:absolute;left:0}.mtog span:before{top:-7px}.mtog span:after{top:7px}
+.open .mtog span{background:none}.open .mtog span:before{transform:translateY(7px) rotate(45deg)}.open .mtog span:after{transform:translateY(-7px) rotate(-45deg)}
+.js .links{display:none}
+.links{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:0 var(--pad) 20px;background:#000}
+.open .links{display:flex}.head:has(.open){background:#000}
+.links a{padding:15px 0;border-top:1px solid var(--line);font:500 var(--l)/1 var(--head)}
+html:not(.js) .links{position:static;flex-direction:row;padding:0}html:not(.js) .links a{font:400 var(--s) var(--body);border:0}html:not(.js) .mtog,html:not(.js) nav .btn{display:none}
+}
+
+/* shots, scripts off: a plain stack */
+.beat{position:relative}
+.pic picture{display:contents}.pic source{display:none}
+.pic img,.pic>video{width:100%;height:auto}
+.txt{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:24px var(--pad) 56px;max-width:760px}
+.txt ul{display:grid;gap:4px}
+html:not(.js) main{padding-top:var(--T)}
+
+/* scripts on: one fixed frame, scrolling cuts between shots */
+.js{scroll-snap-type:y mandatory}.js.free{scroll-snap-type:none}
+.js .beat{height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
+.js .shot{position:fixed;inset:0 0 auto;height:100svh;display:none;opacity:0;pointer-events:none;background:#000;overflow:hidden}
+.js .shot.near{display:block}
+.js .shot.on{opacity:1;pointer-events:auto}
+.js .pic{position:absolute;left:0;right:0;top:0;bottom:var(--B);overflow:hidden}
+.js .pic img,.js .pic>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.js .txt{position:absolute;left:0;right:0;z-index:2;padding:0 var(--pad);max-width:none}
+/* full frame, words low in the picture */
+.js .full .txt{bottom:var(--B);padding-top:120px;padding-bottom:22px;background:linear-gradient(transparent,rgba(0,0,0,.72) 34%,rgba(0,0,0,.9))}
+.js .full.stats .txt{padding-top:60px}
+/* picture on top, words in the black under it */
+.js .top .pic{top:var(--T);bottom:auto;height:var(--ph,46svh)}
+.js .top .txt{top:calc(var(--T) + var(--ph,46svh) + 20px)}
+.js .sq{--ph:min(112vw,46svh)}.js .tall{--ph:calc(100svh - var(--T) - var(--B) - 208px)}.js .low{--ph:26svh}
+/* words first, picture filling what is left */
+.js .under{flex-direction:column}
+.js .shot.under.near{display:flex;padding:calc(var(--T) + 8px) 0 var(--B)}
+.js .under .txt{position:static;order:1;flex:none}
+.js .under .pic{position:relative;inset:auto;order:2;flex:1;margin-top:18px}
+.js .opens.on .pic{animation:opens .55s cubic-bezier(.7,0,.2,1)}
+@keyframes opens{from{clip-path:inset(calc(50% - 21svh) 0)}to{clip-path:inset(0)}}
+/* the feed */
+.js .contact .pic{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.js .contact{--ph:calc(100svh - var(--T) - var(--B) - 186px)}
+.js .contact .pic img{position:static}
+.js .contact .pic{grid-template-rows:repeat(2,minmax(0,1fr))}
+/* three shots cut together */
+.js .strips .pic{top:var(--T);height:calc(100svh - var(--T) - var(--B) - 176px);bottom:auto;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:3px}
+.js .strips .pic video{position:static}
+.js .strips .txt{top:auto;bottom:calc(var(--B) + 18px)}
+.js .strips video:nth-child(2){object-position:50% 38%}
+/* half frame */
+.js .half .pic{left:46%;top:var(--T)}
+.js .half .txt{width:46%;top:auto;bottom:calc(var(--B) + 24px);padding-right:14px}
+/* films */
+.cap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;width:100%}
+.cap b{font:500 var(--l)/1.1 var(--head)}
+.play{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 22px 0 16px;background:var(--paper);color:#000;text-decoration:none;font-weight:500}
+.play:hover{background:var(--ink)}
+.play svg{width:26px;fill:currentColor}
+.stats dl{display:flex;gap:28px;width:100%}.stats dl div{flex:1}
+.stats dd{margin-top:4px}
+/* quotes read like subtitles under a wide frame */
+.js .cine .pic{top:var(--T);bottom:auto;height:var(--ch)}
+.js .cine{--ch:max(30svh,calc(100svh - 522px))}
+.js .cine .txt{top:calc(var(--T) + var(--ch) + 18px);align-items:center;text-align:center}
+.cine blockquote{font-size:var(--l);line-height:1.16;letter-spacing:-.005em}.who{color:var(--mute);font-size:var(--s)}
+/* the shoot, four captions over one film */
+.how ol{display:grid;gap:22px}
+.js .how .pic>*:not(.on),.js .how .pic>*:not(.on) img{visibility:hidden}
+.js .how ol{display:grid;width:100%}
+.js .how li{grid-area:1/1;opacity:0}.js .how li.on{opacity:1}
+.how li h3{margin-bottom:4px}
+.amt{line-height:1}.amt strong{letter-spacing:0}
+details{width:100%;border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:11px 0;font-weight:500;line-height:1.2;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] summary{color:var(--paper);padding-bottom:4px}details p{padding-bottom:12px;color:var(--mute)}
+.ask .txt{gap:0}.ask h2{margin-bottom:16px}
+
+/* timeline */
+.tl{position:fixed;inset:auto 0 0;z-index:40;height:var(--B);display:flex;align-items:stretch;background:#000;padding:0 0 env(safe-area-inset-bottom,0) 10px}
+.tl[hidden]{display:none}
+.track{position:relative;flex:1;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.clips{position:absolute;inset:11px 0 9px;display:flex;gap:1px}
+.clips i{flex:1;background:#222 center/cover;opacity:.72}.clips i.g{margin-left:4px}.clips i.on{opacity:1}
+.head-line{position:absolute;left:0;top:3px;bottom:3px;width:3px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.head-line:before{content:"";position:absolute;top:0;left:-5px;border:6.5px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+.pp{width:52px;border:0;background:none;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.pp svg{width:24px;fill:currentColor}.pp .pl{display:none}.pp.off .pa{display:none}.pp.off .pl{display:block}
+.pp.none{visibility:hidden}
+
+footer{position:relative;z-index:20;background:#000;padding:56px var(--pad) calc(var(--B) + 40px);display:grid;gap:26px}
+.js footer{scroll-snap-align:end}
+footer img{width:190px;height:auto}
+.fl{display:flex;flex-wrap:wrap;gap:4px 22px}.fl a{padding:8px 0}
+
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#000}
+dialog video{width:100%;height:100%;object-fit:contain}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:52px;height:52px;border:0;background:var(--paper);color:#000;padding:13px;cursor:pointer}
+.x svg{stroke:currentColor;stroke-width:2.5;fill:none}
+
+@media(max-width:860px){.js .how .pic video:nth-child(2){object-position:0 50%}.open .wide{display:none}.js .stats .pic img{object-position:50% 100%}}
+
+@media(min-width:861px){
+.txt{gap:20px}
+.js .full .txt{padding-bottom:44px;padding-top:200px}
+.js .open h1{max-width:12.5em}
+.js .full .txt>p,.js .full .txt>.l{max-width:36em}
+/* tall pictures keep their own shape and the black holds the words */
+.js .r34 .pic,.js .r916 .pic{--w:calc((100svh - var(--B)) * .75);width:var(--w)}
+.js .r916 .pic{--w:calc((100svh - var(--B)) * .5625)}
+.js .rightpic .pic{left:auto;right:0}.js .leftpic .pic{right:auto}
+.js .midpic .pic{left:50%;right:auto;margin-left:-6vw}
+.js .rightpic .txt,.js .leftpic .txt,.js .midpic .txt{background:none;padding-top:0}
+.js .rightpic .txt{right:calc((100svh - var(--B)) * .75 + 40px)}
+.js .rightpic.r916 .txt{right:calc((100svh - var(--B)) * .5625 + 40px)}
+.js .leftpic .txt{left:calc((100svh - var(--B)) * .5625)}
+.js .midpic .txt{right:calc(56vw)}
+.js .midpic h2{margin-bottom:auto}
+.js .rightpic .cap,.js .leftpic .cap,.js .midpic .cap{flex-direction:column;align-items:flex-start}
+/* the ad crop, then the whole job */
+.js .sq .pic{top:var(--T);left:var(--pad);height:auto;bottom:calc(var(--B) + 30px);right:auto;aspect-ratio:1}
+.js .sq .txt{top:auto;bottom:calc(var(--B) + 30px);left:calc(100svh - var(--T) - var(--B) + 60px)}
+.js .tall .pic{top:0;height:auto;bottom:var(--B)}
+.js .tall .txt{top:auto;bottom:var(--B);padding-top:180px;padding-bottom:44px;background:linear-gradient(transparent,rgba(0,0,0,.85) 60%)}
+.js .tall .txt p{max-width:46em}
+@keyframes opens{from{clip-path:inset(100px calc(100% - 100svh + 188px) 30px 48px)}to{clip-path:inset(0)}}
+.js .shot.under.near{display:block;padding:0}
+.js .under .txt{position:absolute;top:auto;bottom:calc(var(--B) + 40px);width:44%}
+.js .under .pic{position:absolute;inset:0 0 var(--B) 46%;margin:0}
+.js .contact .pic{inset:var(--T) 0 var(--B) 34%;height:auto}
+.js .contact .txt{top:auto;bottom:calc(var(--B) + 40px);width:33%}
+.js .strips .pic{top:0;height:62svh;grid-template:minmax(0,1fr)/1.5fr .8fr 1.5fr}
+.js .strips .txt{top:calc(62svh + 30px);bottom:auto;display:grid;grid-template-columns:1fr 2fr}
+.js .half .pic{left:auto;right:14%;top:0;width:calc((100svh - var(--B))*.72)}
+.js .half .txt{width:auto;right:calc(14% + (100svh - var(--B))*.72);left:0;bottom:calc(var(--B) + 40px)}
+.js .cine .pic{top:var(--T);height:calc(100svh - var(--T) - var(--B) - 330px)}
+.js .cine .txt{top:auto;bottom:var(--B);height:330px;justify-content:center;gap:14px}
+.cine blockquote{max-width:58ch}
+.js .how h2{max-width:11em}
+.js .low .pic{top:0;left:auto;right:0;width:46%;height:auto;bottom:var(--B)}
+.js .low .txt{top:auto;bottom:calc(var(--B) + 40px);width:52%}
+.js .ask .pic{inset:0 54% var(--B) 0}.js .ask .txt{left:48%;width:auto;right:0}
+.stats dl{max-width:760px}
+.track{margin-left:38px}.pp{width:88px}.clips{inset:14px 0 12px}
+footer{grid-template-columns:auto 1fr auto;align-items:end;gap:60px}
+footer>p:last-child{grid-column:2/-1}
+}
+@media(prefers-reduced-motion:reduce){.js .opens.on .pic{animation:none}}
+html:not(.js) .links{gap:14px}
+@media(min-width:861px) and (max-height:780px){:root{--xl:62px;--l:29px;--m:19px}.js .ask .txt{bottom:calc(var(--B) + 20px)}}
